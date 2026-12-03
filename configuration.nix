@@ -285,6 +285,9 @@ in
     # Base path for the ROM library and runtime data
     dataDir = "/mnt/data/romm";
     nginx.virtualHost = rommDomain;
+    # Environment file with secrets such as metadata provider credentials
+    environmentFile = "${secrets}/romm-env";
+    extraEnvironment.ENABLE_SCHEDULED_RETROACHIEVEMENTS_PROGRESS_SYNC = "true";
   };
 
   services.nginx.virtualHosts.${rommDomain}.listen = [
