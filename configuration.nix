@@ -298,6 +298,11 @@ in
     }
   ];
 
+  # Scans fail without a worker on the scans queue. Drop this once
+  # https://github.com/NixOS/nixpkgs/pull/594877 lands.
+  systemd.services.romm-worker.serviceConfig.ExecStart =
+    lib.mkForce "${config.services.romm.package}/bin/romm-worker scans";
+
   # Vaultwarden
   services.vaultwarden = {
     enable = true;
