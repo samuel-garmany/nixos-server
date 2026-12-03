@@ -35,6 +35,18 @@ I'm interested in eventually replacing Tailscale with plain Wireguard, adding fo
     tailscale serve --bg --https=8446 8082   # miniflux
     tailscale serve --bg --https=8447 8085   # romm
 
+## Secrets
+
+Root-only files in /var/lib/secrets, put there by hand:
+
+    cloudflared-token            # tunnel token from the Cloudflare dashboard
+    miniflux-admin-credentials   # ADMIN_USERNAME= and ADMIN_PASSWORD=
+    nextcloud-secrets            # JSON with secret and passwordsalt
+    romm-env                     # SCREENSCRAPER_USER=, SCREENSCRAPER_PASSWORD=, RETROACHIEVEMENTS_API_KEY=
+
+RomM won't start if romm-env is missing, so make it before rebuilding,
+even if it's empty.
+
 ## Borg
 
     ssh://borg@server.tail5c3838.ts.net/./<device>

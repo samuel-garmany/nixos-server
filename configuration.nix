@@ -126,8 +126,8 @@ in
   # https://github.com/hagezi/dns-blocklist
   services.adguardhome = {
     enable = true;
-    host = "127.0.0.1";
     settings = {
+      http.address = "127.0.0.1:3000";
       dns = {
         upstream_dns = [ "https://dns.quad9.net/dns-query" ];
         bootstrap_dns = [
