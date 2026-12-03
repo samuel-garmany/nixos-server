@@ -67,7 +67,7 @@ in
   ];
 
   # journald cannot move to the SSD, which is unlocked long after it starts.
-  services.journald.extraConfig = "SystemMaxUse=200M";
+  services.journald.settings.Journal.SystemMaxUse = "200M";
 
   security.apparmor.enable = true;
 
@@ -218,7 +218,6 @@ in
     configureRedis = true;
     database.createLocally = true;
     config.dbtype = "pgsql";
-    config.adminpassFile = "${secrets}/nextcloud-adminpass";
     # secret and passwordsalt, carried over from the previous instance.
     secretFile = "${secrets}/nextcloud-secrets";
     settings = {
