@@ -18,7 +18,7 @@ let
 
   tailnetName = "server.tail5c3838.ts.net";
   vaultDomain = "vault.garmany.me";
-  calibreDomain = "calibre.garmany.me";
+  rommDomain = "games.garmany.me";
 
   # Plain root-only files, put there by hand. See README.
   secrets = "/var/lib/secrets";
@@ -29,6 +29,7 @@ let
     vaultwarden = 8081;
     miniflux = 8082;
     calibre = 8083;
+    romm = 8085;
   };
 in
 {
@@ -166,43 +167,14 @@ in
     allowSubRepos = true;
   };
 
-  # Calibre-Web, with the Kobo sync dependencies.
+  # Calibre-Web
   services.calibre-web = {
     enable = true;
-    package = pkgs.calibre-web.overridePythonAttrs (prev: {
-      dependencies = prev.dependencies ++ prev.optional-dependencies.kobo;
-    });
     listen.ip = "127.0.0.1";
-    listen.port = 8084;
+    listen.port = ports.calibre;
     options = {
       calibreLibrary = "/mnt/data/calibre-web";
       enableBookUploading = true;
-      enableKepubify = true;
-    };
-  };
-
-  # Kobo sync needs these headers. See README.
-  # https://github.com/janeczku/calibre-web/wiki/Setup-Reverse-Proxy
-  services.nginx.enable = true;
-  services.nginx.virtualHosts.${calibreDomain} = {
-    listen = [
-      {
-        addr = "127.0.0.1";
-        port = ports.calibre;
-      }
-    ];
-    extraConfig = ''
-      client_max_body_size 20M;
-    '';
-    locations."/" = {
-      proxyPass = "http://127.0.0.1:${toString config.services.calibre-web.listen.port}";
-      extraConfig = ''
-        proxy_bind              $server_addr;
-        proxy_set_header        Host            $host;
-        proxy_set_header        X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header        X-Scheme        $http_x_forwarded_proto;
-        proxy_set_header        X-Forwarded-Host $host;
-      '';
     };
   };
 
@@ -306,6 +278,23 @@ in
   # Cache and lock store only, so no snapshots.
   services.redis.servers.nextcloud.save = [ ];
 
+  # RomM
+  services.romm = {
+    enable = true;
+    # Port the RomM API listens on. Nextcloud already has 8080.
+    port = 8086;
+    # Base path for the ROM library and runtime data
+    dataDir = "/mnt/data/romm";
+    nginx.virtualHost = rommDomain;
+  };
+
+  services.nginx.virtualHosts.${rommDomain}.listen = [
+    {
+      addr = "127.0.0.1";
+      port = ports.romm;
+    }
+  ];
+
   # Vaultwarden
   services.vaultwarden = {
     enable = true;
@@ -326,6 +315,7 @@ in
   systemd.services.nextcloud-setup.unitConfig.RequiresMountsFor = "/mnt/data/nextcloud";
   systemd.services.phpfpm-nextcloud.unitConfig.RequiresMountsFor = "/mnt/data/nextcloud";
   systemd.services.postgresqlBackup.unitConfig.RequiresMountsFor = "/mnt/data/backups/postgresql";
+  systemd.services.romm.unitConfig.RequiresMountsFor = "/mnt/data/romm";
   systemd.services.vaultwarden.unitConfig.RequiresMountsFor = "/var/lib/vaultwarden";
   systemd.services.backup-vaultwarden.unitConfig.RequiresMountsFor = [
     "/mnt/data/backups/vaultwarden"

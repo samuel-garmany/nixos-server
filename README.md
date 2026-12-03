@@ -5,7 +5,7 @@ This repo holds the /etc/nixos for my Raspberry Pi 4B server. When built, it pro
 - **[Nextcloud](https://nextcloud.com/):** Storage, calendar, and contacts.
     - It also integrates well with [Joplin](https://joplinapp.org/) and [Zotero](https://www.zotero.org/), so it stores my notes and academic paper annotations.
 - **[Vaultwarden](https://vaultwarden.com/):** Password manager written in Rust and compatible with Bitwarden clients.
-- **[Calibre-Web](https://github.com/janeczku/calibre-web):** Hosts my ebook library with inbuilt support for my Kobo ereader. Uses the Calibre file structure.
+- **[Calibre-Web](https://github.com/janeczku/calibre-web):** Hosts my ebook library. Uses the Calibre file structure.
 - **[Miniflux](https://miniflux.app/):** A simple RSS feed for following blogs and news.
 - **[Adguard Home](https://adguard.com/en/adguard-home/overview.html):** Provides DNS-level ad blocking across my tailnet.
 
@@ -33,6 +33,7 @@ I'm interested in eventually replacing Tailscale with plain Wireguard, adding fo
     tailscale serve --bg --https=8444 8081   # vaultwarden
     tailscale serve --bg --https=8445 8083   # calibre-web
     tailscale serve --bg --https=8446 8082   # miniflux
+    tailscale serve --bg --https=8447 8085   # romm
 
 ## Borg
 
