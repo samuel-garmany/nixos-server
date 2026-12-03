@@ -288,6 +288,7 @@ in
     # Environment file with secrets such as metadata provider credentials
     environmentFile = "${secrets}/romm-env";
     extraEnvironment.ENABLE_SCHEDULED_RETROACHIEVEMENTS_PROGRESS_SYNC = "true";
+    extraEnvironment.HASHEOUS_API_ENABLED = "true";
   };
 
   services.nginx.virtualHosts.${rommDomain}.listen = [

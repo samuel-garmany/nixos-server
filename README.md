@@ -42,7 +42,8 @@ Root-only files in /var/lib/secrets, put there by hand:
     cloudflared-token            # tunnel token from the Cloudflare dashboard
     miniflux-admin-credentials   # ADMIN_USERNAME= and ADMIN_PASSWORD=
     nextcloud-secrets            # JSON with secret and passwordsalt
-    romm-env                     # SCREENSCRAPER_USER=, SCREENSCRAPER_PASSWORD=, RETROACHIEVEMENTS_API_KEY=
+    romm-env                     # IGDB_CLIENT_ID=, IGDB_CLIENT_SECRET=,
+                                 # STEAMGRIDDB_API_KEY=, RETROACHIEVEMENTS_API_KEY=
 
 RomM won't start if romm-env is missing, so make it before rebuilding,
 even if it's empty.
