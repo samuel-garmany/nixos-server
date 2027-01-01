@@ -19,6 +19,7 @@ let
   tailnetName = "server.tail5c3838.ts.net";
   vaultDomain = "vault.garmany.me";
   rommDomain = "games.garmany.me";
+  bookorbitDomain = "books.garmany.me";
 
   # Plain root-only files, put there by hand. See README.
   secrets = "/var/lib/secrets";
@@ -29,6 +30,7 @@ let
     vaultwarden = 8081;
     miniflux = 8082;
     calibre = 8083;
+    bookorbit = 8084;
     romm = 8085;
   };
 in
@@ -53,9 +55,6 @@ in
 
   # Set your time zone.
   time.timeZone = "America/Denver";
-
-  # Select internationalisation properties.
-  i18n.defaultLocale = "en_US.UTF-8";
 
   zramSwap.enable = true;
   swapDevices = [
@@ -108,7 +107,6 @@ in
     btop
     cryptsetup
     jq
-    nano
     ripgrep
   ];
 
@@ -136,7 +134,6 @@ in
           "2620:fe::fe"
         ];
         enable_dnssec = true;
-        edns_client_subnet.enabled = false;
       };
       querylog.interval = "24h";
       filters =
@@ -178,6 +175,20 @@ in
     };
   };
 
+  # Bookorbit. Data and books folders are made by hand. See README.
+  services.bookorbit = {
+    enable = true;
+    environment = {
+      HOST = "127.0.0.1";
+      PORT = ports.bookorbit; # the default, 3000, is AdGuard's
+      APP_URL = "https://${bookorbitDomain}";
+      APP_DATA_PATH = "/mnt/data/bookorbit/data";
+      TRUST_PROXY = "127.0.0.1";
+    };
+    # JWT_SECRET and SETUP_BOOTSTRAP_TOKEN
+    environmentFile = "${secrets}/bookorbit-env";
+  };
+
   # Cloudflare Tunnel. services.cloudflared only covers locally-managed
   # tunnels; this one runs from a token, so the unit is the one
   # `cloudflared service install` writes.
@@ -215,7 +226,6 @@ in
     hostName = tailnetName;
     datadir = "/mnt/data/nextcloud";
     https = true;
-    configureRedis = true;
     database.createLocally = true;
     config.dbtype = "pgsql";
     # secret and passwordsalt, carried over from the previous instance.
@@ -228,20 +238,8 @@ in
         "::1"
       ];
       maintenance_window_start = 8; # UTC
-      # The module default, plus HEIC for iPhone stills.
-      enabledPreviewProviders = [
-        "OC\\Preview\\PNG"
-        "OC\\Preview\\JPEG"
-        "OC\\Preview\\GIF"
-        "OC\\Preview\\BMP"
-        "OC\\Preview\\XBitmap"
-        "OC\\Preview\\Krita"
-        "OC\\Preview\\WebP"
-        "OC\\Preview\\MarkDown"
-        "OC\\Preview\\TXT"
-        "OC\\Preview\\OpenDocument"
-        "OC\\Preview\\HEIC"
-      ];
+      # Added to the module default, for iPhone stills.
+      enabledPreviewProviders = lib.mkOptionDefault [ "OC\\Preview\\HEIC" ];
     };
     extraApps = {
       inherit (pkgs.nextcloud35Packages.apps)
@@ -268,8 +266,7 @@ in
   systemd.services.nextcloud-notify_push.environment.NEXTCLOUD_URL =
     lib.mkForce "http://127.0.0.1:${toString ports.nextcloud}";
 
-  # The default follows system.stateVersion and lands on 17; the database
-  # was dumped from 18.
+  # Pinned: the default follows system.stateVersion and lands on 17.
   services.postgresql.package = pkgs.postgresql_18;
   services.postgresqlBackup.enable = true;
   services.postgresqlBackup.location = "/mnt/data/backups/postgresql";
@@ -318,6 +315,7 @@ in
   # /mnt/data is nofail, so units that use it have to wait for the mount
   # themselves. postgresql is absent because its module already does.
   systemd.services.borgbackup-repo-borgbackup.unitConfig.RequiresMountsFor = "/mnt/data/borgbackup";
+  systemd.services.bookorbit.unitConfig.RequiresMountsFor = "/mnt/data/bookorbit";
   systemd.services.calibre-web.unitConfig.RequiresMountsFor = "/mnt/data/calibre-web";
   systemd.services.nextcloud-cron.unitConfig.RequiresMountsFor = "/mnt/data/nextcloud";
   systemd.services.nextcloud-setup.unitConfig.RequiresMountsFor = "/mnt/data/nextcloud";
